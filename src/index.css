@@ -1,3 +1,4 @@
+@import "tailwindcss";
 .box{
     border: 2px solid;
     padding: 10px;

@@ -1,15 +1,54 @@
-import { Todo } from './ToDo.jsx';
-import { useState } from 'react';
-import { TaskList } from './Task.jsx';
+import { Todo } from "./ToDo.jsx";
+import { useEffect, useState } from "react";
+import { TaskList } from "./Task.jsx";
 
 function App() {
-    const [todos, setTodos] = useState([]);
-    const [filter, setFilter] = useState("all");
+  const today = new Date().toDateString();
 
-    return(<>
-    <Todo todos={todos} setTodos={setTodos} />
-    <TaskList todos={todos} setTodos={setTodos} filter={filter} setFilter={setFilter}/>
-    </>);  
+  const [todos, setTodos] = useState(() => {
+    const savedTodos = localStorage.getItem("todos");
+    const savedDate = localStorage.getItem("todoDate");
+
+    if (savedDate !== today) {
+      localStorage.removeItem("todos");
+      localStorage.setItem("todoDate", today);
+      return [];
+    }
+
+    return savedTodos ? JSON.parse(savedTodos) : [];
+  });
+
+  const [filter, setFilter] = useState("all");
+  const [showTodo, setShowTodo] = useState(false);
+
+  useEffect(() => {
+    localStorage.setItem("todos", JSON.stringify(todos));
+    localStorage.setItem("todoDate", today);
+  }, [todos, today]);
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-sky-200 via-blue-100 to-indigo-200 flex justify-center items-center p-6">
+      <div className="w-[520px] bg-white rounded-3xl shadow-2xl p-8 border border-slate-200">
+
+        {showTodo ? (
+          <Todo
+            todos={todos}
+            setTodos={setTodos}
+            setShowTodo={setShowTodo}
+          />
+        ) : (
+          <TaskList
+            todos={todos}
+            setTodos={setTodos}
+            filter={filter}
+            setFilter={setFilter}
+            setShowTodo={setShowTodo}
+          />
+        )}
+
+      </div>
+    </div>
+  );
 }
 
-export default App  
+export default App;
